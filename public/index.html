@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>家庭麻将预约</title>
+<style>
+  :root{
+    --green:#07c160; --green-d:#06ad56;
+    --red:#fa5151; --red-d:#e04141;
+    --blue:#10aeff; --blue-d:#0a93da;
+    --bg:#f2f3f5; --card:#ffffff; --text:#1a1a1a; --sub:#888;
+    --line:#ebedf0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Helvetica,"Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); font-size:15px; padding-bottom:90px;
+    max-width:480px; margin:0 auto;
+  }
+  header{
+    background:var(--green); color:#fff; text-align:center; font-size:18px; font-weight:600;
+    padding:14px 10px; position:sticky; top:0; z-index:20; box-shadow:0 2px 6px rgba(0,0,0,.08);
+  }
+  .sec{padding:12px 14px 4px;}
+  .row{display:flex; gap:10px;}
+  .chip{
+    flex:1; padding:11px 0; border:none; border-radius:12px; background:var(--card);
+    font-size:15px; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.05); cursor:pointer;
+  }
+  .chip.active{background:var(--green); color:#fff; font-weight:600;}
+  .card{
+    flex:1; padding:12px 8px; border:2px solid transparent; border-radius:14px; background:var(--card);
+    text-align:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.05);
+  }
+  .card .t{font-size:15px; font-weight:600;}
+  .card .s{font-size:12px; color:var(--sub); margin-top:3px;}
+  .card.active{border-color:var(--green); background:#eafaf0;}
+
+  .tables{display:flex; gap:12px; padding:14px 12px; flex-wrap:wrap;}
+  .tableCard{
+    flex:1 1 160px; background:var(--card); border-radius:16px; padding:10px 6px 14px;
+    box-shadow:0 1px 4px rgba(0,0,0,.06); text-align:center;
+  }
+  .tableTitle{font-weight:600; margin-bottom:6px; font-size:14px;}
+  .tableTitle small{color:var(--sub); font-weight:400; font-size:11px; margin-left:4px;}
+
+  .tableWrap{position:relative; width:100%; height:200px; margin:0 auto;}
+  .tableSquare{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:96px; height:96px; border-radius:18px; background:linear-gradient(135deg,#3a3f47,#23272e);
+    color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700;
+    box-shadow:inset 0 0 0 4px rgba(255,255,255,.08), 0 4px 10px rgba(0,0,0,.18);
+  }
+  .seat{
+    position:absolute; width:50px; height:50px; border-radius:12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:12px; line-height:1.15; cursor:pointer; user-select:none;
+    border:2px solid transparent; transition:transform .08s;
+  }
+  .seat:active{transform:scale(.94);}
+  .seat .pos{font-weight:600; font-size:13px;}
+  .seat .nm{font-size:10px; max-width:46px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .seat.up{left:50%; top:0; transform:translateX(-50%);}
+  .seat.down{left:50%; bottom:0; transform:translateX(-50%);}
+  .seat.left{left:0; top:50%; transform:translateY(-50%);}
+  .seat.right{right:0; top:50%; transform:translateY(-50%);}
+
+  .seat.free{background:#eafaf0; border-color:var(--green); color:var(--green-d);}
+  .seat.free .nm{color:var(--green);}
+  .seat.booked{background:#fdeaea; border-color:var(--red); color:var(--red-d); cursor:default;}
+  .seat.booked .nm{color:var(--red);}
+  .seat.selected{background:var(--blue); border-color:var(--blue-d); color:#fff;}
+  .seat.selected .nm{color:#fff;}
+
+  .legend{text-align:center; color:var(--sub); font-size:12px; padding:6px 0 2px;}
+
+  .bar{
+    position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto;
+    background:#fff; border-top:1px solid var(--line); padding:10px 14px; display:flex;
+    align-items:center; gap:10px; box-shadow:0 -2px 8px rgba(0,0,0,.06); z-index:30;
+  }
+  .bar #barText{flex:1; font-size:14px; color:var(--sub);}
+  .bar #confirmBtn{
+    background:var(--green); color:#fff; border:none; border-radius:22px; padding:10px 22px;
+    font-size:15px; font-weight:600; cursor:pointer;
+  }
+  .bar #confirmBtn:disabled{background:#c8c9cc; cursor:not-allowed;}
+
+  .mine{padding:6px 14px 20px;}
+  .mine h3{font-size:15px; margin:14px 0 8px;}
+  .book{
+    background:var(--card); border-radius:12px; padding:12px; margin-bottom:10px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05); display:flex; justify-content:space-between; align-items:center;
+  }
+  .book .info{font-size:14px; line-height:1.6;}
+  .book .info .tag{display:inline-block; background:#eef; color:#335; border-radius:6px; padding:1px 6px; font-size:12px; margin-right:4px;}
+  .book .cancel{background:#fff; color:var(--red); border:1px solid var(--red); border-radius:18px; padding:6px 14px; font-size:13px; cursor:pointer;}
+  .empty{color:var(--sub); font-size:13px; text-align:center; padding:10px;}
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .overlay[hidden]{display:none;}
+  .dialog{background:#fff; border-radius:16px; padding:20px; width:100%; max-width:320px; text-align:center;}
+  .dialog h4{margin:0 0 14px; font-size:17px;}
+  .dialog input{
+    width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; font-size:15px; margin-bottom:14px; text-align:center;
+  }
+  .dialog button{
+    width:100%; padding:11px; border:none; border-radius:10px; background:var(--green); color:#fff; font-size:15px; font-weight:600; cursor:pointer;
+  }
+  .dialog .okinfo{font-size:14px; line-height:1.9; text-align:left; margin-bottom:14px;}
+  .dialog .okinfo b{color:var(--green-d);}
+  .toast{
+    position:fixed; left:50%; top:30%; transform:translateX(-50%); background:rgba(0,0,0,.8); color:#fff;
+    padding:10px 16px; border-radius:10px; font-size:14px; z-index:60; max-width:80%; text-align:center;
+  }
+  .toast[hidden]{display:none;}
+</style>
+</head>
+<body>
+<header>🀄 家庭麻将预约</header>
+
+<div class="sec"><div class="row" id="dateRow"></div></div>
+<div class="sec" id="noDateTip" style="display:none;color:var(--sub);text-align:center;padding-top:0;">管理员暂未发布可预约日期，请稍后再来～</div>
+
+<div class="sec"><div class="row" id="slotRow">
+  <button class="card active" data-slot="afternoon"><div class="t">🀄 下午场</div><div class="s">13:00-17:00</div></button>
+  <button class="card" data-slot="evening"><div class="t">🀄 晚上场</div><div class="s">19:30-23:30</div></button>
+</div></div>
+
+<div class="tables" id="tables"></div>
+
+<div class="legend">🟢 空闲　🔴 已约　🔵 已选（点绿块选座，可多选）</div>
+
+<div class="bar">
+  <span id="barText">请选择座位</span>
+  <button id="confirmBtn" disabled>确认预约</button>
+</div>
+
+<div class="mine">
+  <h3>我的预约</h3>
+  <div id="myList"></div>
+</div>
+
+<!-- 昵称输入 -->
+<div class="overlay" id="nickModal" hidden>
+  <div class="dialog">
+    <h4>填写你的名字</h4>
+    <input id="nickInput" placeholder="例如：小明" maxlength="20">
+    <button id="nickOk">确定</button>
+  </div>
+</div>
+
+<!-- 成功提示 -->
+<div class="overlay" id="okModal" hidden>
+  <div class="dialog">
+    <h4>🎉 预约成功！</h4>
+    <div class="okinfo" id="okInfo"></div>
+    <button id="okClose">好的</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const SEAT_NAMES = {up:'上', right:'右', down:'下', left:'左'};
+const SEAT_ORDER = ['up','right','down','left'];
+
+const state = {
+  dateYmd: null, slot: 'afternoon',
+  today: null, tomorrow: null,
+  availableDates: [],
+  slots: [], tables: [], seats: [],
+  bookings: [],
+  selected: { table: null, positions: [] },
+};
+
+function getUserId(){
+  let id = localStorage.getItem('mj_uid');
+  if(!id){ id = 'u'+Date.now()+Math.floor(Math.random()*1000); localStorage.setItem('mj_uid', id); }
+  return id;
+}
+function getNick(){ return localStorage.getItem('mj_nick') || ''; }
+function setNick(n){ localStorage.setItem('mj_nick', n); }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(t._t); t._t = setTimeout(()=>{ t.hidden = true; }, 1800);
+}
+
+async function loadStatus(){
+  try{
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    state.today = d.today; state.tomorrow = d.tomorrow;
+    state.availableDates = d.availableDates || [];
+    state.slots = d.slots; state.tables = d.tables; state.seats = d.seats;
+    state.bookings = d.bookings;
+    const hasDate = state.availableDates.length > 0;
+    document.getElementById('noDateTip').style.display = hasDate ? 'none' : 'block';
+    if(!state.dateYmd || !state.availableDates.find(x=>x.date===state.dateYmd)){
+      state.dateYmd = hasDate ? state.availableDates[0].date : null;
+    }
+    renderDates();
+    reconcileSelection();
+    renderTables();
+    loadMy();
+  }catch(e){ toast('加载失败，请刷新'); }
+}
+
+// 计算某桌某时段被占用的座位 map: pos -> {nickname, id}
+function occupiedFor(dateYmd, slot, table){
+  const map = {};
+  state.bookings.forEach(b=>{
+    if(b.status==='cancelled') return;
+    if(b.date===dateYmd && b.slot===slot && b.table===table){
+      (b.positions||[]).forEach(p=>{ map[p] = {nickname:b.nickname, id:b.id}; });
+    }
+  });
+  return map;
+}
+
+function reconcileSelection(){
+  if(!state.selected.table) return;
+  const occ = occupiedFor(state.dateYmd, state.slot, state.selected.table);
+  state.selected.positions = state.selected.positions.filter(p=>!occ[p]);
+  if(state.selected.positions.length===0) state.selected.table = null;
+}
+
+function renderDates(){
+  const row = document.getElementById('dateRow');
+  row.innerHTML = '';
+  state.availableDates.forEach(a=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (a.date===state.dateYmd ? ' active' : '');
+    b.dataset.date = a.date;
+    b.innerHTML = `${parseInt(a.date.slice(5,7))}月${parseInt(a.date.slice(8,10))}日 <small style="opacity:.7">${a.weekday}</small>`;
+    row.appendChild(b);
+  });
+}
+function dateLabelOf(d){
+  const a = state.availableDates.find(x=>x.date===d);
+  if(a) return `${parseInt(d.slice(5,7))}月${parseInt(d.slice(8,10))}日 ${a.weekday}`;
+  if(d===state.today) return '今天';
+  if(d===state.tomorrow) return '明天';
+  return d;
+}
+
+function renderTables(){
+  const wrap = document.getElementById('tables');
+  wrap.innerHTML = '';
+  state.tables.forEach(t=>{
+    const occ = occupiedFor(state.dateYmd, state.slot, t.key);
+    const card = document.createElement('div');
+    card.className = 'tableCard';
+    let seatsHtml = '';
+    SEAT_ORDER.forEach(pos=>{
+      const o = occ[pos];
+      const isSel = state.selected.table===t.key && state.selected.positions.includes(pos);
+      let cls = 'seat '+pos;
+      let nm = '';
+      if(o){ cls += ' booked'; nm = o.nickname; }
+      else if(isSel){ cls += ' selected'; nm = '✓'; }
+      else { cls += ' free'; nm = '+'; }
+      seatsHtml += `<div class="${cls}" data-table="${t.key}" data-pos="${pos}">
+          <div class="pos">${SEAT_NAMES[pos]}</div><div class="nm">${nm}</div></div>`;
+    });
+    card.innerHTML = `<div class="tableTitle">${t.name}<small>4座</small></div>
+      <div class="tableWrap"><div class="tableSquare">${t.key}</div>${seatsHtml}</div>`;
+    wrap.appendChild(card);
+  });
+  // 绑定座位点击
+  wrap.querySelectorAll('.seat.free, .seat.selected').forEach(el=>{
+    el.addEventListener('click', ()=> onSeatClick(el.dataset.table, el.dataset.pos));
+  });
+  updateBar();
+}
+
+function onSeatClick(table, pos){
+  const occ = occupiedFor(state.dateYmd, state.slot, table);
+  if(occ[pos]) return; // 已约不可点
+  if(state.selected.table && state.selected.table !== table){
+    state.selected = { table, positions: [pos] }; // 切换桌子，重置选择
+  } else {
+    state.selected.table = table;
+    const i = state.selected.positions.indexOf(pos);
+    if(i>=0) state.selected.positions.splice(i,1);
+    else {
+      if(state.selected.positions.length>=4){ toast('每桌最多选4个座位'); return; }
+      state.selected.positions.push(pos);
+    }
+  }
+  renderTables();
+}
+
+function updateBar(){
+  const btn = document.getElementById('confirmBtn');
+  const text = document.getElementById('barText');
+  const n = state.selected.positions.length;
+  if(n>0){
+    text.textContent = `已选 ${n} 个座位（${state.selected.table}桌）`;
+    btn.disabled = false;
+  } else {
+    text.textContent = '请选择座位（可多选）';
+    btn.disabled = true;
+  }
+}
+
+document.getElementById('dateRow').addEventListener('click', e=>{
+  const b = e.target.closest('.chip'); if(!b) return;
+  document.querySelectorAll('#dateRow .chip').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active');
+  state.dateYmd = b.dataset.date;
+  state.selected = { table:null, positions:[] };
+  renderTables();
+});
+document.getElementById('slotRow').addEventListener('click', e=>{
+  const b = e.target.closest('.card'); if(!b) return;
+  document.querySelectorAll('#slotRow .card').forEach(c=>c.classList.remove('active'));
+  b.classList.add('active');
+  state.slot = b.dataset.slot;
+  state.selected = { table:null, positions:[] };
+  renderTables();
+});
+
+document.getElementById('confirmBtn').addEventListener('click', ()=>{
+  if(state.selected.positions.length===0) return;
+  const nick = getNick();
+  if(!nick){ openNick(); return; }
+  doBook(nick);
+});
+
+function openNick(){
+  const m = document.getElementById('nickModal');
+  const inp = document.getElementById('nickInput');
+  inp.value = getNick();
+  m.hidden = false; inp.focus();
+}
+document.getElementById('nickOk').addEventListener('click', ()=>{
+  const v = document.getElementById('nickInput').value.trim();
+  if(!v){ toast('请输入名字'); return; }
+  setNick(v); document.getElementById('nickModal').hidden = true;
+  doBook(v);
+});
+
+async function doBook(nick){
+  const btn = document.getElementById('confirmBtn'); btn.disabled = true;
+  try{
+    const r = await fetch('/api/book', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        userId: getUserId(), nickname: nick,
+        date: state.dateYmd, slot: state.slot,
+        table: state.selected.table, positions: state.selected.positions,
+      })
+    });
+    const d = await r.json();
+    if(d.ok){
+      showOk(d.booking);
+      state.selected = { table:null, positions:[] };
+      await loadStatus();
+    } else {
+      toast(d.error || '预约失败');
+      if(r.status===409){ await loadStatus(); }
+      btn.disabled = false;
+    }
+  }catch(e){ toast('网络错误'); btn.disabled = false; }
+}
+
+function showOk(b){
+  const slot = state.slots.find(s=>s.key===b.slot);
+  const dateLabel = dateLabelOf(b.date);
+  const seats = (b.positions||[]).map(p=>SEAT_NAMES[p]).join('、');
+  document.getElementById('okInfo').innerHTML =
+    `麻将桌：<b>${b.table}桌</b><br>日期：<b>${dateLabel}</b><br>时间：<b>${slot?slot.time:''}</b><br>`+
+    `座位：<b>${seats}</b><br>预约人：<b>${b.nickname}</b><br>人数：<b>${b.count}人</b>`;
+  document.getElementById('okModal').hidden = false;
+}
+document.getElementById('okClose').addEventListener('click', ()=>{
+  document.getElementById('okModal').hidden = true;
+});
+
+async function loadMy(){
+  try{
+    const r = await fetch('/api/my?userId='+encodeURIComponent(getUserId()));
+    const d = await r.json();
+    renderMy(d.bookings||[]);
+  }catch(e){}
+}
+function renderMy(list){
+  const el = document.getElementById('myList');
+  if(list.length===0){ el.innerHTML = '<div class="empty">暂无预约</div>'; return; }
+  const slotMap = {}; state.slots.forEach(s=>slotMap[s.key]=s);
+  el.innerHTML = list.map(b=>{
+    const slot = slotMap[b.slot];
+    const dateLabel = dateLabelOf(b.date);
+    const seats = (b.positions||[]).map(p=>SEAT_NAMES[p]).join('、');
+    return `<div class="book"><div class="info">
+        <span class="tag">${dateLabel}</span><span class="tag">${b.table}桌</span>
+        <div>${slot?slot.name+' '+slot.time:''}</div>
+        <div>座位：${seats}　${b.count}人</div>
+      </div><button class="cancel" data-id="${b.id}">取消</button></div>`;
+  }).join('');
+  el.querySelectorAll('.cancel').forEach(btn=>{
+    btn.addEventListener('click', ()=> cancelBook(btn.dataset.id));
+  });
+}
+async function cancelBook(id){
+  try{
+    const r = await fetch('/api/cancel', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id, userId: getUserId() }) });
+    const d = await r.json();
+    if(d.ok){ toast('已取消'); await loadStatus(); }
+    else toast(d.error||'取消失败');
+  }catch(e){ toast('网络错误'); }
+}
+
+loadStatus();
+setInterval(loadStatus, 15000);
+</script>
+</body>
+</html>

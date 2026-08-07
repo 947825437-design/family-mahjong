@@ -1,0 +1,13 @@
+{
+  "name": "family-mahjong-booking",
+  "version": "1.0.0",
+  "description": "家庭麻将预约系统 - 微信友好手机网页（MVP）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

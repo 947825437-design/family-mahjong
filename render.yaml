@@ -1,0 +1,22 @@
+# Render 一键部署蓝图（Blueprint）
+# 在 Render 控制台选择 "New" -> "Blueprint" 并关联本仓库即可自动创建服务。
+# 也可不依赖此文件，直接 New Web Service -> 关联仓库，Build: 空 / Start: npm start。
+services:
+  - type: web
+    name: family-mahjong
+    runtime: node
+    plan: free
+    # 区域：oregon(美西，默认稳) / singapore(新加坡，离国内近延迟低，免费额度可能因账号而异)
+    region: oregon
+    branch: main            # 改成你的默认分支名（如 master）
+    buildCommand: "echo skip-build"   # 零依赖，跳过 npm install
+    startCommand: "npm start"
+    healthCheckPath: "/api/status"
+    envVars:
+      # 注意：不要手动设置 PORT，Render 会自动注入，手写会覆盖导致启动失败
+      - key: ADMIN_KEY
+        sync: false         # 部署后在 Render 控制台 Environment 里填管理员密码（默认已是 dyh168168，可不改）
+      - key: SERVERCHAN_KEY
+        sync: false         # 部署后在控制台填 Server酱 SendKey，微信提醒才生效（不填则无提醒）
+      - key: PUSHPLUS_TOKEN
+        sync: false         # 可选：PushPlus 一对多群组 Token（多人接收提醒用）

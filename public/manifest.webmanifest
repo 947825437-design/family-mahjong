@@ -1,0 +1,16 @@
+{
+  "name": "家庭麻将预约 · 管理后台",
+  "short_name": "麻将管理",
+  "description": "家庭麻将预约系统管理员后台：发布可约日期、查看/取消预约、代约、查看历史",
+  "lang": "zh-CN",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f2f2",
+  "theme_color": "#07c160",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

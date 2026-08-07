@@ -1,0 +1,19 @@
+# 依赖
+node_modules/
+
+# 桌面便携版（含 node.exe 运行时，体积大，不应进仓库）
+发布版/
+*.zip
+
+# Cloudflare 隧道程序
+cloudflared.exe
+
+# 运行时数据（云端首次启动会自动创建；本地桌面版用发布版里的 data.json）
+data.json
+
+# 生成脚本与临时二维码
+gen_icons.py
+预约二维码.png
+
+# WorkBuddy 内部记忆（不进仓库）
+.workbuddy/
