@@ -110,21 +110,42 @@ PORT=8080 ADMIN_KEY=你的密码 node server.js
 本项目是「带后端」的网站，必须把 Node 服务跑在公网、且为 **HTTPS** 域名，微信才能直接打开。
 两种方案，**任选其一**：
 
-### 方案 A：Render / Railway 部署（推荐，彻底不依赖你电脑）
+### 方案 A：Render 一键部署（推荐，彻底不依赖你电脑）
 
-代码跑在云端服务器，你关机朋友也能约，链接固定（`*.onrender.com` / `*.up.railway.app`）。
+代码跑在云端服务器，你关机朋友也能约，链接固定（`*.onrender.com`）。
 
-**Render（免费额度够家庭用）：**
+> 本仓库已做好部署准备：`package.json`（`npm start` 零依赖）、`render.yaml`（Render Blueprint，已修掉 `PORT` 覆盖坑，预留 `ADMIN_KEY` / `SERVERCHAN_KEY` 环境变量）、服务已绑定 `0.0.0.0`。
 
-1. 把本项目推送到你自己的 GitHub 仓库（已含 `package.json`，无需任何依赖）。
-2. 打开 https://dashboard.render.com → New → Blueprint，关联该仓库，Render 会按 `render.yaml` 自动建好服务。
-   或：New → Web Service → 选仓库 → Build Command 留空 / Start Command 填 `npm start`。
-3. 环境变量： `ADMIN_KEY` 填上你的管理员密码（默认已是 `dyh168168`，可改）。
-4. 部署完成后，Render 给你一个 `https://family-mahjong-xxx.onrender.com` 固定地址。
-   - 预约首页： `https://<你的地址>/`
-   - 管理员后台： `https://<你的地址>/admin.html`
+**第一步：把代码推到你的 GitHub（只需做一次）**
 
-> 免费版注意：15 分钟无访问会自动休眠，首次打开慢几秒；部署（重新上线代码）时 `data.json` 数据会重置，日常使用数据正常保留。如需跨部署永久保留数据，可在 Render 挂持久磁盘或改用 Postgres（需要我再帮加）。
+本机仓库已 `git init` 并提交。在电脑上打开「Git Bash / 终端」执行（把 `你的用户名` 换成你的 GitHub 用户名）：
+
+```bash
+cd 约麻将
+# 1) 在 github.com 新建一个空仓库，例如名为 family-mahjong，然后关联：
+git remote add origin https://github.com/你的用户名/family-mahjong.git
+# 2) 推送（如果默认分支是 master 就改成 master）
+git branch -M main
+git push -u origin main
+```
+
+**第二步：一键部署到 Render**
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/你的用户名/family-mahjong)
+
+点上面按钮（或手动）：打开 https://dashboard.render.com → New → **Blueprint** → 关联刚才的 GitHub 仓库 → Render 会按 `render.yaml` 自动建好服务并部署。
+
+部署完成后，在 Render 控制台 **Environment** 里补两个变量（也可不改，代码已有默认值）：
+- `ADMIN_KEY`：管理员密码（默认已是 `dyh168168`）
+- `SERVERCHAN_KEY`：Server酱 SendKey（填了微信提醒才生效，不填则无提醒）
+
+得到固定地址：
+- 预约首页： `https://family-mahjong-xxx.onrender.com/`
+- 管理员后台： `https://family-mahjong-xxx.onrender.com/admin.html`
+- 手机装 App：用手机浏览器打开后台地址 → 添加到主屏幕（见上「安装为手机 App」）。
+
+> 免费版注意：15 分钟无访问会自动休眠，首次打开慢几秒（唤醒后正常）；**重新部署代码（push 新代码）时云端 `data.json` 会重置为空**（日常运行/重启间数据正常保留）。如需跨部署永久保留预约数据，可在 Render 挂「持久磁盘 Persistent Disk」或改用数据库——需要的话我帮你加。
+> 想要更低延迟（离国内近），可把 `render.yaml` 的 `region: oregon` 改成 `singapore`（免费额度取决于账号，若报错再改回 oregon）。
 
 **Railway（同样免费起步）：**
 
