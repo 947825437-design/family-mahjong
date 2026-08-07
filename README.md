@@ -123,7 +123,7 @@ PORT=8080 ADMIN_KEY=你的密码 node server.js
 ```bash
 cd 约麻将
 # 1) 在 github.com 新建一个空仓库，例如名为 family-mahjong，然后关联：
-git remote add origin https://github.com/你的用户名/family-mahjong.git
+git remote add origin https://github.com/947825437-design/family-mahjong.git
 # 2) 推送（如果默认分支是 master 就改成 master）
 git branch -M main
 git push -u origin main
@@ -131,7 +131,7 @@ git push -u origin main
 
 **第二步：一键部署到 Render**
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/你的用户名/family-mahjong)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/947825437-design/family-mahjong)
 
 点上面按钮（或手动）：打开 https://dashboard.render.com → New → **Blueprint** → 关联刚才的 GitHub 仓库 → Render 会按 `render.yaml` 自动建好服务并部署。
 
